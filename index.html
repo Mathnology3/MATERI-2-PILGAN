@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Transformasi Geometri</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+            width: 100%;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            margin: 0;
+            font-size: clamp(1.8rem, 5vw, 2.5rem);
+            font-weight: 700;
+            line-height: 1.2;
+        }
+        
+        .header p {
+            margin: 10px 0 0 0;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .quiz-container {
+            padding: 15px;
+        }
+        
+        .question-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px 15px;
+            margin-bottom: 20px;
+            border-left: 4px solid #4facfe;
+            display: none;
+        }
+        
+        .question-card.active {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .question-number {
+            background: #4facfe;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+        
+        .question-text {
+            font-size: clamp(1rem, 2.5vw, 1.1rem);
+            line-height: 1.6;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        
+        .math-formula {
+            background: #e8f4f8;
+            padding: 12px;
+            border-radius: 8px;
+            font-family: 'Times New Roman', serif;
+            margin: 10px 0;
+            border-left: 3px solid #4facfe;
+            font-size: clamp(0.9rem, 2vw, 1rem);
+            overflow-x: auto;
+        }
+        
+        .options {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .option {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 12px 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: clamp(0.9rem, 2vw, 1rem);
+            word-wrap: break-word;
+        }
+        
+        .option:hover {
+            border-color: #4facfe;
+            background: #f0f8ff;
+        }
+        
+        .option.selected {
+            border-color: #4facfe;
+            background: #e3f2fd;
+        }
+        
+        .option.correct {
+            border-color: #28a745;
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .option.incorrect {
+            border-color: #dc3545;
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .explanation {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 15px;
+            display: none;
+        }
+        
+        .explanation.show {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .explanation h4 {
+            color: #856404;
+            margin: 0 0 10px 0;
+            font-size: 1.1rem;
+        }
+        
+        .navigation {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 2px solid #e9ecef;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: clamp(0.85rem, 2vw, 1rem);
+            font-weight: 600;
+            transition: all 0.3s ease;
+            min-width: 120px;
+            text-align: center;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.4);
+        }
+        
+        .btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .progress-bar {
+            background: #e9ecef;
+            height: 8px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            background: linear-gradient(90deg, #4facfe, #00f2fe);
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+        
+        .score-display {
+            text-align: center;
+            font-size: 1.1rem;
+            color: #495057;
+        }
+        
+        .results {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+        
+        .results.show {
+            display: block;
+        }
+        
+        .results h2 {
+            color: #4facfe;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+        
+        .final-score {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #28a745;
+            margin: 20px 0;
+        }
+        
+        .restart-btn {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            margin-top: 20px;
+        }
+        
+        .study-material {
+            background: #f8f9fa;
+            margin: 10px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        .material-header {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 12px 12px 0 0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .material-header h2 {
+            margin: 0;
+            font-size: clamp(1.2rem, 4vw, 1.8rem);
+            line-height: 1.2;
+        }
+        
+        .close-material {
+            background: rgba(255,255,255,0.2) !important;
+            border: 2px solid white !important;
+            min-width: 100px !important;
+        }
+        
+        .material-content {
+            padding: 15px;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+        
+        .topic-section {
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 15px;
+        }
+        
+        .topic-section:last-child {
+            border-bottom: none;
+        }
+        
+        .topic-section h3 {
+            color: #2c3e50;
+            font-size: clamp(1.1rem, 3vw, 1.4rem);
+            margin-bottom: 12px;
+            border-left: 4px solid #ff6b6b;
+            padding-left: 12px;
+            line-height: 1.3;
+        }
+        
+        .concept-box {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+        
+        .concept-box h4 {
+            color: #495057;
+            margin: 12px 0 8px 0;
+            font-size: clamp(1rem, 2.5vw, 1.1rem);
+        }
+        
+        .formula-box {
+            background: #e8f4f8;
+            padding: 12px;
+            border-radius: 6px;
+            font-family: 'Times New Roman', serif;
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            margin: 8px 0;
+            border-left: 3px solid #4facfe;
+            text-align: center;
+            overflow-x: auto;
+        }
+        
+        .example-box {
+            background: #f0f8ff;
+            padding: 12px;
+            border-radius: 6px;
+            border-left: 3px solid #28a745;
+            margin: 12px 0;
+        }
+        
+        .warning-box {
+            background: #fff3cd;
+            padding: 12px;
+            border-radius: 6px;
+            border-left: 3px solid #ffc107;
+            margin: 12px 0;
+        }
+        
+        .warning-box h4 {
+            color: #856404;
+            margin-top: 0;
+        }
+        
+        .concept-box ul, .concept-box ol {
+            margin: 10px 0;
+            padding-left: 25px;
+        }
+        
+        .concept-box li {
+            margin: 8px 0;
+            line-height: 1.5;
+        }
+        
+        /* Mobile-specific styles */
+        @media (max-width: 768px) {
+            body {
+                padding: 5px;
+            }
+            
+            .container {
+                border-radius: 10px;
+            }
+            
+            .header {
+                padding: 15px 10px;
+            }
+            
+            .quiz-container {
+                padding: 10px;
+            }
+            
+            .question-card {
+                padding: 15px 10px;
+                margin-bottom: 15px;
+            }
+            
+            .question-number {
+                padding: 6px 12px;
+                font-size: 0.9rem;
+            }
+            
+            .navigation {
+                flex-direction: column;
+                gap: 8px;
+            }
+            
+            .btn {
+                width: 100%;
+                min-width: auto;
+                padding: 12px 15px;
+            }
+            
+            .material-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+            
+            .close-material {
+                width: 100% !important;
+                min-width: auto !important;
+            }
+            
+            .material-content {
+                padding: 10px;
+            }
+            
+            .score-display {
+                font-size: 1rem;
+                margin-bottom: 15px;
+            }
+            
+            .results {
+                padding: 20px 15px;
+            }
+            
+            .final-score {
+                font-size: 2.5rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .question-text {
+                font-size: 0.95rem;
+            }
+            
+            .option {
+                padding: 10px 12px;
+                font-size: 0.9rem;
+            }
+            
+            .math-formula {
+                padding: 10px;
+                font-size: 0.85rem;
+            }
+            
+            .material-header h2 {
+                font-size: 1.1rem;
+            }
+            
+            .topic-section h3 {
+                font-size: 1rem;
+            }
+            
+            .concept-box {
+                padding: 12px;
+            }
+            
+            .formula-box, .example-box, .warning-box {
+                padding: 10px;
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Transformasi Geometri</h1>
+            <div style="margin-top: 20px;">
+                <button class="btn" id="toggleMaterial" onclick="toggleStudyMaterial()">📚 Lihat Materi Pembelajaran</button>
+            </div>
+        </div>
+        
+        <!-- Study Material Section -->
+        <div class="study-material" id="studyMaterial" style="display: none;">
+            <div class="material-header">
+                <h2>📖 Materi Pembelajaran: Transformasi Geometri</h2>
+                <button class="btn close-material" onclick="toggleStudyMaterial()">❌ Tutup Materi</button>
+            </div>
+            
+            <div class="material-content">
+                <div class="topic-section">
+                    <h3>🎯 1. Definisi Transformasi</h3>
+                    <div class="concept-box">
+                        <p><strong>Transformasi</strong> adalah pemetaan bijektif (satu-satu dan onto) dari bidang V ke dirinya sendiri.</p>
+                        <div class="formula-box">
+                            T: V → V dimana T adalah bijektif
+                        </div>
+                        <p><strong>Syarat transformasi:</strong></p>
+                        <ul>
+                            <li>Fungsi (setiap titik memiliki tepat satu peta)</li>
+                            <li>Satu-satu (injektif): titik berbeda → peta berbeda</li>
+                            <li>Onto (surjektif): setiap titik adalah peta dari suatu titik</li>
+                            <li>Memiliki balikan yang juga transformasi</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="topic-section">
+                    <h3>🔄 2. Jenis-Jenis Transformasi</h3>
+                    <div class="concept-box">
+                        <h4>a) Translasi (Pergeseran)</h4>
+                        <div class="formula-box">
+                            T(x,y) = (x + a, y + b)
+                        </div>
+                        <p>Memindahkan setiap titik sejauh vektor (a,b)</p>
+
+                        <h4>b) Rotasi (Perputaran)</h4>
+                        <div class="formula-box">
+                            T(x,y) = (x cos θ - y sin θ, x sin θ + y cos θ)
+                        </div>
+                        <p>Memutar titik sebesar sudut θ terhadap titik pusat</p>
+
+                        <h4>c) Refleksi (Pencerminan)</h4>
+                        <div class="formula-box">
+                            Terhadap sumbu x: T(x,y) = (x, -y)<br>
+                            Terhadap sumbu y: T(x,y) = (-x, y)
+                        </div>
+
+                        <h4>d) Homoteti (Perbesaran)</h4>
+                        <div class="formula-box">
+                            T(P) = Q dimana AQ = k · AP
+                        </div>
+                        <p>k = rasio perbesaran, A = pusat homoteti</p>
+
+                        <h4>e) Inversi Lingkaran</h4>
+                        <div class="formula-box">
+                            T(P) = Q dimana AP · AQ = r²
+                        </div>
+                        <p>A = pusat lingkaran, r = jari-jari</p>
+                    </div>
+                </div>
+
+                <div class="topic-section">
+                    <h3>⚙️ 3. Sifat-Sifat Transformasi</h3>
+                    <div class="concept-box">
+                        <h4>Komposisi Transformasi</h4>
+                        <ul>
+                            <li><strong>Asosiatif:</strong> (T₁ ∘ T₂) ∘ T₃ = T₁ ∘ (T₂ ∘ T₃)</li>
+                            <li><strong>Tidak komutatif:</strong> T₁ ∘ T₂ ≠ T₂ ∘ T₁ (umumnya)</li>
+                            <li><strong>Tertutup:</strong> komposisi transformasi adalah transformasi</li>
+                        </ul>
+
+                        <h4>Balikan Transformasi</h4>
+                        <ul>
+                            <li><strong>(T⁻¹)⁻¹ = T</strong></li>
+                            <li><strong>(T₁ ∘ T₂)⁻¹ = T₂⁻¹ ∘ T₁⁻¹</strong></li>
+                            <li>Balikan transformasi adalah transformasi</li>
+                        </ul>
+
+                        <h4>Identitas</h4>
+                        <div class="formula-box">
+                            ε(P) = P untuk semua P ∈ V
+                        </div>
+                        <p>Transformasi identitas adalah elemen netral</p>
+                    </div>
+                </div>
+
+                <div class="topic-section">
+                    <h3>🔍 4. Cara Menganalisis Relasi</h3>
+                    <div class="concept-box">
+                        <h4>Langkah-langkah:</h4>
+                        <ol>
+                            <li><strong>Periksa apakah fungsi:</strong> setiap input memiliki tepat satu output</li>
+                            <li><strong>Periksa satu-satu (injektif):</strong> input berbeda → output berbeda</li>
+                            <li><strong>Periksa onto (surjektif):</strong> setiap titik di V adalah peta</li>
+                            <li><strong>Periksa balikan:</strong> apakah T⁻¹ ada dan merupakan transformasi</li>
+                        </ol>
+
+                        <h4>Contoh Analisis:</h4>
+                        <div class="example-box">
+                            <p><strong>T(x,y) = (x+1, 2y)</strong></p>
+                            <ul>
+                                <li>✅ Fungsi: setiap (x,y) → tepat satu peta</li>
+                                <li>✅ Satu-satu: jika T(x₁,y₁) = T(x₂,y₂) maka (x₁,y₁) = (x₂,y₂)</li>
+                                <li>✅ Onto: untuk setiap (a,b), ada (x,y) = (a-1, b/2)</li>
+                                <li>✅ Balikan: T⁻¹(x,y) = (x-1, y/2)</li>
+                            </ul>
+                            <p><strong>Kesimpulan: T adalah transformasi</strong></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="topic-section">
+                    <h3>📐 5. Transformasi Khusus</h3>
+                    <div class="concept-box">
+                        <h4>Inversi Lingkaran</h4>
+                        <p>Diberikan lingkaran dengan pusat A dan jari-jari r:</p>
+                        <ul>
+                            <li>T(A) = A (pusat tetap)</li>
+                            <li>Untuk P ≠ A: T(P) = Q dimana AP · AQ = r²</li>
+                            <li>Titik di dalam lingkaran → di luar lingkaran</li>
+                            <li>Titik pada lingkaran → tetap pada lingkaran</li>
+                        </ul>
+
+                        <h4>Proyeksi</h4>
+                        <p>Pemetaan titik ke garis atau bidang tertentu:</p>
+                        <ul>
+                            <li>Bukan transformasi (tidak satu-satu)</li>
+                            <li>Fungsi dari V ke V</li>
+                            <li>Bisa onto tergantung definisi</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="topic-section">
+                    <h3>💡 6. Tips Mengerjakan Soal</h3>
+                    <div class="concept-box">
+                        <ol>
+                            <li><strong>Baca definisi dengan teliti</strong> - perhatikan kondisi khusus</li>
+                            <li><strong>Periksa setiap syarat transformasi</strong> secara sistematis</li>
+                            <li><strong>Gunakan contoh konkret</strong> untuk memverifikasi</li>
+                            <li><strong>Perhatikan kasus khusus</strong> (titik pusat, titik pada garis, dll)</li>
+                            <li><strong>Ingat sifat-sifat operasi</strong> komposisi dan balikan</li>
+                        </ol>
+
+                        <div class="warning-box">
+                            <h4>⚠️ Kesalahan Umum:</h4>
+                            <ul>
+                                <li>Mengabaikan kasus P = A pada inversi</li>
+                                <li>Salah urutan pada balikan komposisi</li>
+                                <li>Menganggap semua fungsi adalah transformasi</li>
+                                <li>Lupa memeriksa sifat onto</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="quiz-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            
+            <div class="score-display">
+                <span id="currentQuestion">1</span> dari <span id="totalQuestions">9</span> | 
+                Skor: <span id="currentScore">0</span>/<span id="maxScore">9</span>
+            </div>
+            
+            <!-- Question 1 -->
+            <div class="question-card active" data-question="1">
+                <div class="question-number">Soal 1</div>
+                <div class="question-text">
+                    Diberikan sebuah lingkaran dengan jari-jari (r) dan pusatnya di titik (A).
+                    Ditetapkan relasi (T) sebagai berikut untuk setiap titik P ∈ V:
+                    <div class="math-formula">
+                        i) T(P) = A, jika P = A<br>
+                        ii) T(P) = Q sehingga AP · AQ = r², jika P ≠ A
+                    </div>
+                    Pernyataan yang benar berikut ini adalah...
+                </div>
+                <div class="options">
+                    <div class="option" data-answer="A">A. T bukan fungsi dari V ke V</div>
+                    <div class="option" data-answer="B">B. T fungsi dari V ke V</div>
+                    <div class="option" data-answer="C">C. T suatu transformasi</div>
+                    <div class="option" data-answer="D">D. T mempunyai balikan</div>
+                </div>
+                <div class="explanation">
+                    <h4>💡 Penjelasan:</h4>
+                    <p><strong>Jawaban: C</strong></p>
+                    <p>Relasi T ini adalah <strong>inversi terhadap lingkaran</strong>. T merupakan transformasi karena:</p>
+                    <ul>
+                        <li>T adalah fungsi bijektif (satu-satu dan onto) dari V ke V</li>
+                        <li>Setiap titik P memiliki tepat satu peta T(P)</li>
+                        <li>T memiliki balikan (T⁻¹ = T)</li>
+                        <li>Inversi adalah salah satu jenis transformasi geometri yang terkenal</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Question 2 -->
+            <div class="question-card" data-question="2">
+                <div class="question-number">Soal 2</div>
+                <div class="question-text">
+                    Diberikan T₁ dan T₂ merupakan suatu transformasi. Pernyataan yang benar adalah...
+                </div>
+                <div class="options">
+                    <div class="option" data-answer="A">A. (T₁⁻¹)⁻¹ = T₁</div>
+                    <div class="option" data-answer="B">B. (T₁ ∘ T₂)⁻¹ = T₁⁻¹ ∘ T₂⁻¹</div>
+                    <div class="option" data-answer="C">C. T₁⁻¹ dan T₂⁻¹ belum tentu transformasi</div>
+                    <div class="option" data-answer="D">D. T₁ ∘ T₂ = T₂ ∘ T₁</div>
+                </div>
+                <div class="explanation">
+                    <h4>💡 Penjelasan:</h4>
+                    <p><strong>Jawaban: A</strong></p>
+                    <p>Sifat balikan dari balikan:</p>
+                    <ul>
+                        <li><strong>(T₁⁻¹)⁻¹ = T₁</strong> ✓ Benar - balikan dari balikan adalah fungsi asli</li>
+                        <li>(T₁ ∘ T₂)⁻¹ = T₂⁻¹ ∘ T₁⁻¹ (bukan T₁⁻¹ ∘ T₂⁻¹)</li>
+                        <li>Jika T₁ dan T₂ transformasi, maka T₁⁻¹ dan T₂⁻¹ juga transformasi</li>
+                        <li>Komposisi transformasi tidak selalu komutatif</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Question 3 -->
+            <div class="question-card" data-question="3">
+                <div class="question-number">Soal 3</div>
+                <div class="question-text">
+                    Diberikan T suatu transformasi. Pernyataan yang benar adalah...
+                </div>
+                <div class="options">
+                    <div class="option" data-answer="A">A. semua titik pada bidang V berpindah tempat oleh T</div>
+                    <div class="option" data-answer="B">B. ada titik pada bidang V yang tidak berpindah tempat oleh T</div>
+                    <div class="option" data-answer="C">C. semua titik pada V mempunyai peta oleh T</div>
+                    <div class="option" data-answer="D">D. tidak semua titik pada V mempunyai prapeta oleh T</div>
+                </div>
+                <div class="explanation">
+                    <h4>💡 Penjelasan:</h4>
+                    <p><strong>Jawaban: C</strong></p>
+                    <p>Definisi transformasi:</p>
+                    <ul>
+                        <li><strong>Semua titik pada V mempunyai peta oleh T</strong> ✓ Benar - karena T adalah fungsi</li>
+                        <li>Tidak semua transformasi memindahkan semua titik (contoh: identitas)</li>
+                        <li>Bisa ada titik tetap (fixed point) yang tidak berpindah</li>
+                        <li>Karena T bijektif, setiap titik memiliki prapeta</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Question 4 -->
+            <div class="question-card" data-question="4">
+                <div class="question-number">Soal 4</div>
+                <div class="question-text">
+                    Diberikan garis g dan titik A pada bidang Euclides V. Ditetapkan relasi T sebagai berikut.
+                    Untuk setiap P ∈ V:
+                    <div class="math-formula">
+                        i) T(P) = A jika P ∈ g<br>
+                        ii) T(P) = Q sehingga P titik tengah ruas garis tegak lurus dari Q ke garis g jika P ∉ g
+                    </div>
+                    Pernyataan yang benar adalah...
+                    <br><br>
+                    1) T fungsi dari V ke V<br>
+                    2) T fungsi kepada<br>
+                    3) T suatu transformasi
+                </div>
+                <div class="options">
+                    <div class="option" data-answer="A">A. jika 1 dan 2 benar</div>
+                    <div class="option" data-answer="B">B. jika 1 dan 3 benar</div>
+                    <div class="option" data-answer="C">C. jika 2 dan 3 benar</div>
+                    <div class="option" data-answer="D">D. jika 1, 2, dan 3 semuanya benar</div>
+                </div>
+                <div class="explanation">
+                    <h4>💡 Penjelasan:</h4>
+                    <p><strong>Jawaban: A</strong></p>
+                    <p>Analisis relasi T:</p>
+                    <ul>
+                        <li><strong>1) T fungsi dari V ke V</strong> ✓ Benar - setiap P memiliki tepat satu peta</li>
+                        <li><strong>2) T fungsi kepada</strong> ✓ Benar - setiap titik di V adalah peta dari suatu titik</li>
+                        <li><strong>3) T suatu transformasi</strong> ✗ Salah - T tidak satu-satu karena semua titik pada g dipetakan ke A</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Question 5 -->
+            <div class="question-card" data-question="5">
+                <div class="question-number">Soal 5</div>
+                <div class="question-text">
+                    Diberikan relasi T: V → V, V bidang Euclides yang ditetapkan sebagai berikut. 
+                    Setiap P(x,y) ∈ V:
+                    <div class="math-formula">
+                        a) T(P) = (x, y+2) untuk y ≥ -1<br>
+                        b) T(P) = (x, y-1) untuk y < -1
+                    </div>
+                    Pernyataan yang benar adalah...
+                    <br><br>
+                    1) T fungsi dari V ke V<br>
+                    2) T fungsi kepada<br>
+                    3) T fungsi satu-satu
+                </div>
+                <div class="options">
+                    <div class="option" data-answer="A">A. jika 1 dan 2 benar</div>
+                    <div class="option" data-answer="B">B. jika 1 dan 3 benar</div>
+                    <div class="option" data-answer="C">C. jika 2 dan 3 benar</div>
+                    <div class="option" data-answer="D">D. jika 1, 2, dan 3 semuanya benar</div>
+                </div>
+                <div class="explanation">
+                    <h4>💡 Penjelasan:</h4>
+                    <p><strong>Jawaban: B</strong></p>
+                    <p>Analisis fungsi T:</p>
+                    <ul>
+                        <li><strong>1) T fungsi dari V ke V</strong> ✓ Benar - setiap titik memiliki tepat satu peta</li>
+                        <li><strong>2) T fungsi kepada</strong> ✗ Salah - titik (x, 1) tidak memiliki prapeta</li>
+                        <li><strong>3) T fungsi satu-satu</strong> ✓ Benar - titik berbeda dipetakan ke titik berbeda</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Question 6 -->
+            <div class="question-card" data-question="6">
+                <div class="question-number">Soal 6</div>
+                <div class="question-text">
+                    Diberikan titik A dan relasi T yang ditetapkan sebagai berikut. Setiap P ∈ V:
+                    <div class="math-formula">
+                        a) T(P) = A, jika P = A<br>
+                        b) T(P) = Q sehingga AQ = 3AP, Q ∈ PA, jika P ≠ A
+                    </div>
+                    Pernyataan yang benar adalah...
+                    <br><br>
+                    1) T fungsi dari V ke V<br>
+                    2) T fungsi kepada<br>
+                    3) T fungsi satu-satu
+                </div>
+                <div class="options">
+                    <div class="option" data-answer="A">A. jika 1 dan 2 benar</div>
+                    <div class="option" data-answer="B">B. jika 1 dan 3 benar</div>
+                    <div class="option" data-answer="C">C. jika 2 dan 3 benar</div>
+                    <div class="option" data-answer="D">D. jika 1, 2, dan 3 semuanya benar</div>
+                </div>
+                <div class="explanation">
+                    <h4>💡 Penjelasan:</h4>
+                    <p><strong>Jawaban: D</strong></p>
+                    <p>Ini adalah <strong>homoteti dengan pusat A dan rasio 3</strong>:</p>
+                    <ul>
+                        <li><strong>1) T fungsi dari V ke V</strong> ✓ Benar - setiap titik memiliki tepat satu peta</li>
+                        <li><strong>2) T fungsi kepada</strong> ✓ Benar - setiap titik adalah peta dari suatu titik</li>
+                        <li><strong>3) T fungsi satu-satu</strong> ✓ Benar - homoteti adalah transformasi bijektif</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Question 7 -->
+            <div class="question-card" data-question="7">
+                <div class="question-number">Soal 7</div>
+                <div class="question-text">
+                    Diberikan γ himpunan semua transformasi dan "∘" operasi komposisi. Pernyataan yang benar adalah...
+                    <br><br>
+                    1) jika T ∈ γ maka T⁻¹ ∈ γ<br>
+                    2) operasi "∘" bersifat asosiatif pada γ<br>
+                    3) operasi "∘" bersifat komutatif pada γ
+                </div>
+                <div class="options">
+                    <div class="option" data-answer="A">A. jika 1 dan 2 benar</div>
+                    <div class="option" data-answer="B">B. jika 1 dan 3 benar</div>
+                    <div class="option" data-answer="C">C. jika 2 dan 3 benar</div>
+                    <div class="option" data-answer="D">D. jika 1, 2, dan 3 semuanya benar</div>
+                </div>
+                <div class="explanation">
+                    <h4>💡 Penjelasan:</h4>
+                    <p><strong>Jawaban: A</strong></p>
+                    <p>Sifat himpunan transformasi:</p>
+                    <ul>
+                        <li><strong>1) T⁻¹ ∈ γ</strong> ✓ Benar - balikan transformasi adalah transformasi</li>
+                        <li><strong>2) Asosiatif</strong> ✓ Benar - (T₁ ∘ T₂) ∘ T₃ = T₁ ∘ (T₂ ∘ T₃)</li>
+                        <li><strong>3) Komutatif</strong> ✗ Salah - umumnya T₁ ∘ T₂ ≠ T₂ ∘ T₁</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Question 8 -->
+            <div class="question-card" data-question="8">
+                <div class="question-number">Soal 8</div>
+                <div class="question-text">
+                    Diberikan γ himpunan semua transformasi dan "∘" operasi komposisi. Pernyataan yang benar adalah...
+                    <br><br>
+                    1) relasi identitas ε yang ditetapkan ε(P) = P, ∀P ∈ V maka ε ∈ γ<br>
+                    2) "∘" tertutup pada γ<br>
+                    3) jika T₁ dan T₂ ∈ γ maka T₁ ∘ T₂ ∉ γ
+                </div>
+                <div class="options">
+                    <div class="option" data-answer="A">A. jika 1 dan 2 benar</div>
+                    <div class="option" data-answer="B">B. jika 1 dan 3 benar</div>
+                    <div class="option" data-answer="C">C. jika 2 dan 3 benar</div>
+                    <div class="option" data-answer="D">D. jika 1, 2, dan 3 semuanya benar</div>
+                </div>
+                <div class="explanation">
+                    <h4>💡 Penjelasan:</h4>
+                    <p><strong>Jawaban: A</strong></p>
+                    <p>Sifat grup transformasi:</p>
+                    <ul>
+                        <li><strong>1) ε ∈ γ</strong> ✓ Benar - identitas adalah transformasi</li>
+                        <li><strong>2) Tertutup</strong> ✓ Benar - komposisi transformasi adalah transformasi</li>
+                        <li><strong>3) T₁ ∘ T₂ ∉ γ</strong> ✗ Salah - bertentangan dengan sifat tertutup</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Question 9 -->
+            <div class="question-card" data-question="9">
+                <div class="question-number">Soal 9</div>
+                <div class="question-text">
+                    Jika V bidang Euclides, relasi-relasi dari V ke V berikut ini yang merupakan transformasi adalah...
+                    <br><br>
+                    1) T₁(P) = (x+1, 2y), ∀P(x,y) ∈ V<br>
+                    2) T₂(P) = (x, y-1), ∀P(x,y) ∈ V<br>
+                    3) T₃(P) = (½x, y-2), ∀P(x,y) ∈ V
+                </div>
+                <div class="options">
+                    <div class="option" data-answer="A">A. jika 1 dan 2 benar</div>
+                    <div class="option" data-answer="B">B. jika 1 dan 3 benar</div>
+                    <div class="option" data-answer="C">C. jika 2 dan 3 benar</div>
+                    <div class="option" data-answer="D">D. jika 1, 2, dan 3 semuanya benar</div>
+                </div>
+                <div class="explanation">
+                    <h4>💡 Penjelasan:</h4>
+                    <p><strong>Jawaban: D</strong></p>
+                    <p>Semua relasi adalah transformasi:</p>
+                    <ul>
+                        <li><strong>T₁</strong> ✓ Transformasi afin (translasi + skala)</li>
+                        <li><strong>T₂</strong> ✓ Translasi vertikal</li>
+                        <li><strong>T₃</strong> ✓ Transformasi afin (skala + translasi)</li>
+                    </ul>
+                    <p>Ketiganya bijektif dan memiliki balikan yang juga transformasi.</p>
+                </div>
+            </div>
+            
+            <div class="navigation">
+                <button class="btn" id="prevBtn" onclick="previousQuestion()" disabled>⬅️ Sebelumnya</button>
+                <button class="btn" id="nextBtn" onclick="nextQuestion()" disabled>Selanjutnya ➡️</button>
+                <button class="btn" id="submitBtn" onclick="submitAnswer()" disabled>✅ Submit Jawaban</button>
+            </div>
+        </div>
+        
+        <div class="results" id="results">
+            <h2>🎉 Kuis Selesai!</h2>
+            <div class="final-score" id="finalScore">0/9</div>
+            <p id="scoreMessage">Selamat! Anda telah menyelesaikan kuis transformasi geometri.</p>
+            <button class="btn restart-btn" onclick="restartQuiz()">🔄 Mulai Lagi</button>
+        </div>
+    </div>
+
+    <script>
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answers = {};
+        let answered = false;
+        
+        const correctAnswers = {
+            1: 'C', 2: 'A', 3: 'C', 4: 'A', 5: 'B', 
+            6: 'D', 7: 'A', 8: 'A', 9: 'D'
+        };
+        
+        const totalQuestions = 9;
+        
+        function updateProgress() {
+            const progress = ((currentQuestionIndex + 1) / totalQuestions) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            document.getElementById('currentScore').textContent = score;
+        }
+        
+        function showQuestion(index) {
+            document.querySelectorAll('.question-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            
+            const currentCard = document.querySelector(`[data-question="${index + 1}"]`);
+            if (currentCard) {
+                currentCard.classList.add('active');
+            }
+            
+            updateProgress();
+            updateNavigationButtons();
+        }
+        
+        function updateNavigationButtons() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const submitBtn = document.getElementById('submitBtn');
+            
+            prevBtn.disabled = currentQuestionIndex === 0;
+            
+            const currentQuestion = currentQuestionIndex + 1;
+            const hasAnswer = answers[currentQuestion];
+            
+            submitBtn.disabled = !hasAnswer || answered;
+            
+            if (currentQuestionIndex === totalQuestions - 1) {
+                nextBtn.textContent = '🏁 Selesai';
+                nextBtn.disabled = !answers[currentQuestion] || !answered;
+            } else {
+                nextBtn.textContent = 'Selanjutnya ➡️';
+                nextBtn.disabled = !answered;
+            }
+        }
+        
+        function selectOption(element) {
+            if (answered) return;
+            
+            const questionCard = element.closest('.question-card');
+            const options = questionCard.querySelectorAll('.option');
+            
+            options.forEach(opt => opt.classList.remove('selected'));
+            element.classList.add('selected');
+            
+            const questionNum = parseInt(questionCard.dataset.question);
+            answers[questionNum] = element.dataset.answer;
+            
+            updateNavigationButtons();
+        }
+        
+        function submitAnswer() {
+            const currentQuestion = currentQuestionIndex + 1;
+            const userAnswer = answers[currentQuestion];
+            const correctAnswer = correctAnswers[currentQuestion];
+            
+            const questionCard = document.querySelector(`[data-question="${currentQuestion}"]`);
+            const options = questionCard.querySelectorAll('.option');
+            const explanation = questionCard.querySelector('.explanation');
+            
+            options.forEach(option => {
+                if (option.dataset.answer === correctAnswer) {
+                    option.classList.add('correct');
+                } else if (option.dataset.answer === userAnswer && userAnswer !== correctAnswer) {
+                    option.classList.add('incorrect');
+                }
+                option.style.pointerEvents = 'none';
+            });
+            
+            if (userAnswer === correctAnswer) {
+                score++;
+                document.getElementById('currentScore').textContent = score;
+            }
+            
+            explanation.classList.add('show');
+            answered = true;
+            updateNavigationButtons();
+        }
+        
+        function nextQuestion() {
+            if (currentQuestionIndex < totalQuestions - 1) {
+                currentQuestionIndex++;
+                answered = false;
+                showQuestion(currentQuestionIndex);
+            } else {
+                showResults();
+            }
+        }
+        
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                answered = true; // Assume previous questions were answered
+                showQuestion(currentQuestionIndex);
+            }
+        }
+        
+        function showResults() {
+            document.querySelector('.quiz-container').style.display = 'none';
+            const results = document.getElementById('results');
+            results.classList.add('show');
+            
+            document.getElementById('finalScore').textContent = `${score}/${totalQuestions}`;
+            
+            let message = '';
+            const percentage = (score / totalQuestions) * 100;
+            
+            if (percentage >= 90) {
+                message = '🌟 Luar biasa! Anda menguasai transformasi geometri dengan sangat baik!';
+            } else if (percentage >= 70) {
+                message = '👍 Bagus! Pemahaman Anda tentang transformasi geometri cukup solid.';
+            } else if (percentage >= 50) {
+                message = '📚 Tidak buruk! Masih ada ruang untuk meningkatkan pemahaman transformasi geometri.';
+            } else {
+                message = '💪 Jangan menyerah! Pelajari lagi materi transformasi geometri dan coba lagi.';
+            }
+            
+            document.getElementById('scoreMessage').textContent = message;
+        }
+        
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            answers = {};
+            answered = false;
+            
+            document.querySelector('.quiz-container').style.display = 'block';
+            document.getElementById('results').classList.remove('show');
+            
+            // Reset all options and explanations
+            document.querySelectorAll('.option').forEach(option => {
+                option.classList.remove('selected', 'correct', 'incorrect');
+                option.style.pointerEvents = 'auto';
+            });
+            
+            document.querySelectorAll('.explanation').forEach(explanation => {
+                explanation.classList.remove('show');
+            });
+            
+            showQuestion(0);
+        }
+        
+        // Event listeners for options
+        document.querySelectorAll('.option').forEach(option => {
+            option.addEventListener('click', function() {
+                selectOption(this);
+            });
+        });
+        
+        function toggleStudyMaterial() {
+            const material = document.getElementById('studyMaterial');
+            const quiz = document.querySelector('.quiz-container');
+            const results = document.getElementById('results');
+            const toggleBtn = document.getElementById('toggleMaterial');
+            
+            if (material.style.display === 'none') {
+                material.style.display = 'block';
+                quiz.style.display = 'none';
+                results.classList.remove('show');
+                toggleBtn.textContent = '🎯 Kembali ke Kuis';
+            } else {
+                material.style.display = 'none';
+                quiz.style.display = 'block';
+                toggleBtn.textContent = '📚 Lihat Materi Pembelajaran';
+            }
+        }
+        
+        // Initialize
+        updateProgress();
+        updateNavigationButtons();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9881082e376e9daa',t:'MTc1OTM3NDg5MS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
